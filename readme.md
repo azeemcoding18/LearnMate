@@ -32,4 +32,4 @@ Python, FastAPI, Uvicorn, PostgreSQL, Jinja2 templates, Ollama (llama3.2:3b), Py
 - Designed for local use and a small number of users.
 
 ## Author
-Azeem
+Azeem Sayyed
