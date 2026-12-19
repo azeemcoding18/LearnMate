@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - LearnMate{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ name }}!</h1>
+  <p class="muted">Pick up where you left off, or start learning something new.</p>
+</div>
+
+<h2>Your courses</h2>
+{% if courses %}
+  {% for course in courses %}
+    <a class="chapter-card" href="/courses/{{ course.id }}"
+       style="flex-direction: column; align-items: stretch; gap: 8px;">
+      <div style="display: flex; justify-content: space-between;">
+        <span class="chapter-title">{{ course.title }}</span>
+        <span class="muted">{{ course.passed }} of {{ course.total }} chapters passed</span>
+      </div>
+      <div class="bar" style="max-width: none;">
+        <div class="bar-fill" style="width: {{ (100 * course.passed / course.total) | round | int if course.total else 0 }}%;"></div>
+      </div>
+    </a>
+  {% endfor %}
+{% else %}
+  <div class="card"><p class="muted">You have no courses yet. Start one below!</p></div>
+{% endif %}
+
+<div class="card">
+  <h2>Start a new course</h2>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/courses/new"
+        onsubmit="var b = this.querySelector('button'); b.disabled = true; b.textContent = 'Generating... please wait';">
+    <label>What do you want to learn?</label>
+    <input type="text" name="subject" placeholder="e.g. DBMS, Python basics" required>
+    <button class="btn" type="submit">Generate outline</button>
+  </form>
+  <p class="muted">Generating can take up to a minute. Please wait after clicking.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - LearnMate{% endblock %}
+{% block content %}
+{% set total = chapters | length %}
+{% set passed = chapters | selectattr("status", "equalto", "passed") | list | length %}
+{% set pct = (100 * passed / total) | round | int if total else 0 %}
+{% set open_list = chapters | selectattr("status", "equalto", "unlocked") | list %}
+
+<div class="card">
+  <h1>{{ course.title }}</h1>
+  <p class="muted">{{ passed }} of {{ total }} chapters passed ({{ pct }}%)</p>
+  <div class="bar"><div class="bar-fill" style="width: {{ pct }}%;"></div></div>
+
+  {% if total > 0 and passed == total %}
+    <div class="alert alert-success" style="margin-top: 16px;">
+      Course complete. Well done! You can revisit any chapter below.
+    </div>
+  {% endif %}
+</div>
+
+{% if open_list %}
+  <div class="card continue">
+    <div>
+      <div class="muted">Up next</div>
+      <h2>{{ open_list[0].chapter_number }}. {{ open_list[0].title }}</h2>
+    </div>
+    <a class="btn" href="/chapters/{{ open_list[0].id }}">Continue</a>
+  </div>
+{% endif %}
+
+<h2>Chapters</h2>
+{% for ch in chapters %}
+  {% if ch.status == "locked" %}
+    <div class="chapter-card locked">
+      <div class="circle circle-locked">&#128274;</div>
+      <div class="chapter-title">{{ ch.title }}</div>
+      <span class="badge badge-locked">Locked</span>
+    </div>
+  {% elif ch.status == "passed" %}
+    <a class="chapter-card" href="/chapters/{{ ch.id }}">
+      <div class="circle circle-passed">&check;</div>
+      <div class="chapter-title">{{ ch.title }}</div>
+      <span class="badge badge-passed">Passed</span>
+    </a>
+  {% else %}
+    <a class="chapter-card" href="/chapters/{{ ch.id }}">
+      <div class="circle circle-open">{{ ch.chapter_number }}</div>
+      <div class="chapter-title">{{ ch.title }}</div>
+      <span class="badge badge-open">Open</span>
+    </a>
+  {% endif %}
+{% endfor %}
+
+<form method="post" action="/courses/{{ course.id }}/delete" style="margin: 24px 0;"
+      onsubmit="return confirm('Delete this course and all its progress? This cannot be undone.');">
+  <button class="btn btn-light btn-small" type="submit">Delete this course</button>
+</form>
+
+<p><a href="/dashboard">&larr; Back to dashboard</a></p>
+{% endblock %}

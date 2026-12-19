@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Result - LearnMate{% endblock %}
+{% block content %}
+{% if reported %}
+  <div class="alert alert-success">Thank you! That question was reported and won't be used in future tests.</div>
+{% endif %}
+
+<div class="card">
+  <h1>Result: {{ attempt.title }}</h1>
+  <h2>Score: {{ attempt.score_percent }}%</h2>
+
+  {% if attempt.passed %}
+    <div class="alert alert-success"><strong>You passed!</strong></div>
+    {% if next_chapter %}
+      <p>Next chapter unlocked: <a href="/chapters/{{ next_chapter.id }}">{{ next_chapter.title }}</a></p>
+    {% else %}
+      <p>You finished the last chapter of this course. Well done!</p>
+    {% endif %}
+  {% else %}
+    <div class="alert alert-error"><strong>Not yet. You need 70% to pass.</strong>
+      Review your weak areas below and try again.</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Your strengths and weak areas</h2>
+  {% for s in subtopic_stats %}
+    <p style="margin-bottom: 4px;">
+      {{ s.name }}: {{ s.correct }}/{{ s.total }} ({{ s.percent }}%) &mdash; <strong>{{ s.label }}</strong>
+    </p>
+    <div class="bar" style="margin-bottom: 14px;">
+      <div class="bar-fill {{ s.label | lower }}" style="width: {{ s.percent }}%;"></div>
+    </div>
+  {% endfor %}
+
+  {% if has_weak %}
+    <a class="btn" href="/attempts/{{ attempt.id }}/study">Study your weak areas</a>
+    <span class="muted">extra explanations, new examples and practice</span>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Review</h2>
+  {% for item in review %}
+    <div class="question">
+      <strong>{{ loop.index }}. {{ item.question }}</strong><br>
+      Your answer: {{ item.chosen or "(no answer)" }}
+      {% if item.is_correct %}
+        <span class="right">&check; correct</span>
+      {% else %}
+        <span class="wrong">&cross; wrong</span><br>
+        Correct answer: {{ item.correct }}
+      {% endif %}
+      {% if item.explanation %}<br><em class="muted">{{ item.explanation }}</em>{% endif %}
+      <br>
+      {% if item.flagged %}
+        <small class="muted">Reported. This question won't be used in future tests.</small>
+      {% else %}
+        <form method="post" action="/attempts/{{ attempt.id }}/report/{{ item.question_id }}" style="display: inline;">
+          <button class="btn btn-light btn-small" type="submit">Report a problem with this question</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<p class="actions">
+  <a class="btn" href="/chapters/{{ attempt.chapter_id }}/test">Retake the test (new questions)</a>
+  <a href="/chapters/{{ attempt.chapter_id }}">Back to notes</a>
+  <a href="/courses/{{ attempt.course_id }}">Course page</a>
+</p>
+{% endblock %}

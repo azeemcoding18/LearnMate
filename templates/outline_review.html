@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Review outline - LearnMate{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Review your course outline</h1>
+  <p class="muted">AI can make mistakes. Edit anything you like. Clear a chapter's title to remove it.
+     Put one subtopic per line.</p>
+</div>
+
+<form method="post" action="{{ action or '/courses/save' }}">
+  {% if document_id %}
+    <input type="hidden" name="document_id" value="{{ document_id }}">
+  {% endif %}
+
+  <div class="card">
+    <label>Course title</label>
+    <input type="text" name="course_title" value="{{ subject }}" required>
+  </div>
+
+  {% for ch in chapters %}
+    <div class="card">
+      <h2>Chapter {{ loop.index }}</h2>
+      <label>Title</label>
+      <input type="text" name="titles" value="{{ ch.title }}">
+      <label>Subtopics (one per line)</label>
+      <textarea name="subtopics" rows="4">{{ ch.subtopics | join("\n") }}</textarea>
+    </div>
+  {% endfor %}
+
+  <button class="btn" type="submit">Save course</button>
+  <a class="btn btn-light" href="/dashboard">Cancel</a>
+</form>
+{% endblock %}

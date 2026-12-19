@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Extra help - LearnMate{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Extra help: {{ attempt.title }}</h1>
+</div>
+
+{% if sections %}
+  {% for s in sections %}
+    <div class="card">
+      <h2>{{ s.name }} <small class="muted">(you scored {{ s.percent }}%)</small></h2>
+      {% if s.help %}
+        <div class="prose">{{ s.help | md }}</div>
+      {% else %}
+        <div class="alert alert-error">The AI could not create extra help for this topic right now. Reload the page to try again.</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  <p class="muted"><em>This help was written by AI and may contain mistakes. Please verify important points with your textbook or teacher.</em></p>
+{% else %}
+  <div class="card"><p>No weak areas in this attempt. Great job!</p></div>
+{% endif %}
+
+<p class="actions">
+  <a class="btn" href="/chapters/{{ attempt.chapter_id }}/test">Retake the test (new questions)</a>
+  <a href="/chapters/{{ attempt.chapter_id }}">Back to notes</a>
+  <a href="/courses/{{ attempt.course_id }}">Course page</a>
+</p>
+{% endblock %}

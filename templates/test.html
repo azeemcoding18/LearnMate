@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Test: {{ chapter.title }} - LearnMate{% endblock %}
+{% block content %}
+<p><a href="/chapters/{{ chapter.id }}">&larr; Back to notes</a></p>
+
+<div class="card">
+  <h1>Test: {{ chapter.title }}</h1>
+  <p class="muted">Choose one answer for each question. You need 70% to pass.</p>
+</div>
+
+<form method="post" action="/chapters/{{ chapter.id }}/test">
+  {% for q in questions %}
+    <div class="card question">
+      <strong>{{ loop.index }}. {{ q.question_text }}</strong>
+      <label class="option"><input type="radio" name="q_{{ q.id }}" value="A" required> {{ q.option_a }}</label>
+      <label class="option"><input type="radio" name="q_{{ q.id }}" value="B" required> {{ q.option_b }}</label>
+      <label class="option"><input type="radio" name="q_{{ q.id }}" value="C" required> {{ q.option_c }}</label>
+      <label class="option"><input type="radio" name="q_{{ q.id }}" value="D" required> {{ q.option_d }}</label>
+    </div>
+  {% endfor %}
+
+  <button class="btn" type="submit">Submit test</button>
+</form>
+{% endblock %}

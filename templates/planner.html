@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Planner - LearnMate{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Study planner</h1>
+  <form method="post" action="/planner/add">
+    <label>New task</label>
+    <input type="text" name="title" maxlength="200" placeholder="e.g. Revise Linux permissions" required>
+    <label>Due date</label><br>
+    <input type="date" name="due_date" value="{{ today }}" required
+           style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; margin: 4px 0 14px;">
+    <br>
+    <button class="btn" type="submit">Add to plan</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Your plan</h2>
+  {% if tasks %}
+    <ul class="list">
+      {% for t in tasks %}
+        <li>
+          <div>
+            {% if t.done %}
+              <span class="muted" style="text-decoration: line-through;">{{ t.title }}</span>
+            {% else %}
+              <strong>{{ t.title }}</strong>
+            {% endif %}
+            <br>
+            <small class="muted">{{ t.due_date.strftime("%d %b %Y") }}</small>
+            {% if not t.done %}
+              {% if t.due_date < today %}
+                <span class="badge" style="background: #fee2e2; color: #991b1b;">Overdue</span>
+              {% elif t.due_date == today %}
+                <span class="badge badge-open">Today</span>
+              {% endif %}
+            {% endif %}
+          </div>
+          <div>
+            <form method="post" action="/planner/{{ t.id }}/toggle" style="display: inline;">
+              <button class="btn btn-light btn-small" type="submit">{% if t.done %}Undo{% else %}Done{% endif %}</button>
+            </form>
+            <form method="post" action="/planner/{{ t.id }}/delete" style="display: inline;">
+              <button class="btn btn-light btn-small" type="submit">Delete</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No tasks yet. Add one above, or use a suggestion below.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Suggested revision</h2>
+
+  <h3>Weak topics from your latest tests</h3>
+  {% if weak %}
+    <ul class="list">
+      {% for s in weak %}
+        <li>
+          <div>
+            <strong>{{ s.name }}</strong> <span class="muted">({{ s.correct }}/{{ s.total }} correct)</span><br>
+            <small class="muted">{{ s.course_title }} &rsaquo; {{ s.chapter_title }}</small>
+          </div>
+          <div>
+            <a href="/chapters/{{ s.chapter_id }}">Study</a>
+            <form method="post" action="/planner/add" style="display: inline;">
+              <input type="hidden" name="title" value="Revise: {{ s.name }}">
+              <input type="hidden" name="due_date" value="{{ tomorrow }}">
+              <button class="btn btn-light btn-small" type="submit">Add to my plan</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">No weak topics right now. Take a chapter test to get suggestions.</p>
+  {% endif %}
+
+  <h3>Time to revisit</h3>
+  {% if revisit %}
+    <ul class="list">
+      {% for r in revisit %}
+        <li>
+          <div>
+            <strong>{{ r.title }}</strong><br>
+            <small class="muted">{{ r.course_title }} &middot; last tested {{ r.days_ago }} days ago</small>
+          </div>
+          <div>
+            <a href="/chapters/{{ r.id }}/test">Retake test</a>
+            <form method="post" action="/planner/add" style="display: inline;">
+              <input type="hidden" name="title" value="Revisit: {{ r.title }}">
+              <input type="hidden" name="due_date" value="{{ tomorrow }}">
+              <button class="btn btn-light btn-small" type="submit">Add to my plan</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Nothing to revisit yet. Chapters you passed over a week ago will show up here.</p>
+  {% endif %}
+</div>
+{% endblock %}

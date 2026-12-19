@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LearnMate{% endblock %}</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: #f0f7f6; color: #1f2937; line-height: 1.6; }
+    a { color: #0f766e; }
+
+    .nav { background: #134e4a; color: #fff; }
+    .nav-inner { max-width: 860px; margin: 0 auto; padding: 12px 20px;
+                 display: flex; justify-content: space-between; align-items: center; }
+    .nav a { color: #fff; text-decoration: none; margin-left: 16px; }
+    .nav .brand { font-weight: 800; font-size: 1.25rem; margin-left: 0; letter-spacing: 0.3px; }
+    .nav .hello { opacity: 0.85; }
+
+    .container { max-width: 860px; margin: 24px auto; padding: 0 20px; }
+    .card { background: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); }
+    h1 { margin-top: 0; }
+    h2 { margin-top: 0; }
+
+    label { font-weight: 600; }
+    input[type=text], input[type=email], input[type=password], textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font: inherit; box-sizing: border-box; margin: 4px 0 14px; }
+    input:focus, textarea:focus { outline: 2px solid #5eead4; border-color: #0d9488; }
+
+    .btn { display: inline-block; background: #0d9488; color: #fff; border: 0; border-radius: 12px;
+           padding: 10px 20px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: #0f766e; }
+    .btn:disabled { background: #94a3b8; cursor: wait; }
+    .btn-light { background: #e2e8f0; color: #1f2937; }
+    .btn-light:hover { background: #cbd5e1; }
+    .btn-small { padding: 4px 10px; font-size: 0.85rem; border-radius: 8px; }
+
+    .alert { padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; }
+    .alert-error { background: #fee2e2; color: #991b1b; }
+    .alert-success { background: #dcfce7; color: #166534; }
+    .muted { color: #64748b; }
+
+    .bar { background: #e2e8f0; border-radius: 999px; height: 14px; overflow: hidden; max-width: 360px; }
+    .bar-fill { height: 100%; background: #0d9488; }
+    .bar-fill.weak { background: #ef4444; }
+    .bar-fill.ok { background: #f59e0b; }
+    .bar-fill.strong { background: #22c55e; }
+
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px;
+             font-size: 0.8rem; font-weight: 600; }
+    .badge-locked { background: #e2e8f0; color: #475569; }
+    .badge-open { background: #ccfbf1; color: #0f766e; }
+    .badge-passed { background: #dcfce7; color: #166534; }
+
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list li { padding: 12px 0; border-bottom: 1px solid #e5e7eb;
+               display: flex; justify-content: space-between; align-items: center; }
+    .list li:last-child { border-bottom: 0; }
+
+    .notes { white-space: pre-wrap; }
+    .question { margin-bottom: 24px; }
+    .option { display: block; padding: 8px 12px; border: 1px solid #e2e8f0;
+              border-radius: 10px; margin: 6px 0; cursor: pointer; font-weight: normal; }
+    .option:hover { background: #f0fdfa; border-color: #5eead4; }
+    .right { color: #166534; font-weight: 600; }
+    .wrong { color: #991b1b; font-weight: 600; }
+    .actions a { margin-right: 14px; }
+
+    .continue { display: flex; justify-content: space-between; align-items: center;
+                background: #ccfbf1; border: 2px solid #5eead4; }
+    .continue h2 { margin: 0; }
+    .chapter-card { display: flex; align-items: center; gap: 16px; background: #fff;
+                    border-radius: 16px; padding: 14px 20px; margin-bottom: 12px;
+                    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); text-decoration: none; color: inherit; }
+    a.chapter-card:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
+    .chapter-card.locked { opacity: 0.65; }
+    .chapter-title { flex: 1; font-weight: 600; }
+    .circle { width: 40px; height: 40px; border-radius: 50%; display: flex;
+              align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+    .circle-open { background: #0d9488; color: #fff; }
+    .circle-passed { background: #22c55e; color: #fff; }
+    .circle-locked { background: #e2e8f0; color: #475569; }
+
+    .overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
+               background: rgba(15, 23, 42, 0.65); display: flex;
+               align-items: center; justify-content: center; }
+    .overlay[hidden] { display: none; }
+    .overlay-box { background: #fff; border-radius: 16px; padding: 28px 36px;
+                   text-align: center; max-width: 360px; }
+    .spinner { width: 44px; height: 44px; margin: 0 auto 14px; border: 5px solid #e2e8f0;
+               border-top-color: #0d9488; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  
+      .notes-hero { background: linear-gradient(135deg, #0f766e, #134e4a); color: #fff;
+                  border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; }
+    .notes-hero h1 { color: #fff; margin: 4px 0 6px 0; font-size: 1.9rem; }
+    .notes-hero .meta { opacity: 0.9; font-size: 0.9rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip { background: rgba(255, 255, 255, 0.16); color: #fff; padding: 4px 12px;
+            border-radius: 999px; font-size: 0.85rem; text-decoration: none; }
+    .chip:hover { background: rgba(255, 255, 255, 0.32); }
+
+    .topic-card { background: #fff; border-radius: 16px; padding: 22px 26px; margin-bottom: 18px;
+                  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); scroll-margin-top: 16px; }
+    .topic-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .topic-head h2 { margin: 0; font-size: 1.3rem; color: #134e4a; }
+
+    .prose { font-size: 1.03rem; line-height: 1.8; max-width: 720px; }
+    .prose p { margin: 0 0 14px; }
+    .prose ul, .prose ol { margin: 0 0 14px; padding-left: 24px; }
+    .prose li { margin-bottom: 6px; }
+    .prose li::marker { color: #0d9488; font-weight: 700; }
+    .prose strong { color: #134e4a; background: #ccfbf1; padding: 0 4px; border-radius: 4px; }
+    .prose code { background: #f1f5f9; color: #0b5d56; padding: 1px 6px; border-radius: 6px;
+                  font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.92em; }
+    .prose pre { background: #0f172a; color: #e2e8f0; padding: 14px 18px; border-radius: 12px;
+                 overflow-x: auto; line-height: 1.55; margin: 0 0 16px; }
+    .prose pre code { background: none; color: inherit; padding: 0; font-size: 0.92rem; }
+    .prose blockquote { margin: 18px 0 0; padding: 12px 16px; background: #fef9c3;
+                        border-left: 5px solid #eab308; border-radius: 8px; }
+    .prose blockquote p { margin: 0; }
+    .prose h1, .prose h2, .prose h3 { font-size: 1.1rem; margin: 18px 0 8px; color: #134e4a; }
+
+    .action-bar { position: sticky; bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px;
+                  align-items: center; justify-content: space-between; background: #fff;
+                  padding: 12px 18px; border-radius: 14px; box-shadow: 0 6px 22px rgba(15, 23, 42, 0.18); }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">LearnMate</a>
+      <div>
+        {% if request.session.get("user_name") %}
+          <span class="hello">Hi, {{ request.session.get("user_name") }}</span>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/upload">Upload notes</a>
+          <a href="/planner">Planner</a>
+          {% if request.session.get("is_admin") %}<a href="/admin">Admin</a>{% endif %}
+          <a href="/logout">Log out</a>
+        {% else %}
+          <a href="/login">Log in</a>
+          <a href="/register">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay-box">
+      <div class="spinner"></div>
+      <strong id="overlay-text">Loading...</strong>
+      <p class="muted">The AI can take up to a minute the first time. Please keep this page open.</p>
+    </div>
+  </div>
+
+  <script>
+    var overlay = document.getElementById("overlay");
+    var overlayText = document.getElementById("overlay-text");
+
+    function showOverlay(message) {
+      overlayText.textContent = message;
+      overlay.hidden = false;
+    }
+
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) { return; }
+      var href = link.getAttribute("href") || "";
+
+      if (/^\/chapters\/\d+\/test$/.test(href)) {
+        showOverlay("Preparing your test...");
+      } else if (/^\/chapters\/\d+$/.test(href)) {
+        showOverlay("Opening your chapter notes...");
+      } else if (/^\/attempts\/\d+\/study$/.test(href)) {
+        showOverlay("Writing extra help for your weak areas...");
+      }
+    });
+
+    window.addEventListener("pageshow", function () { overlay.hidden = true; });
+  </script>
+</body>
+</html>

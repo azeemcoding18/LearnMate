@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Upload notes - LearnMate{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Upload your notes</h1>
+  <p class="muted">Upload a PDF of your study material. LearnMate splits it into chapters, and
+     you review the outline before saving.</p>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/upload" enctype="multipart/form-data"
+        onsubmit="var b = this.querySelector('button'); b.disabled = true; b.textContent = 'Reading your notes... this can take a minute';">
+    <input type="file" name="file" accept=".pdf,application/pdf" required style="margin-bottom: 14px;">
+    <br>
+    <button class="btn" type="submit">Upload and create outline</button>
+  </form>
+
+  <p class="muted">
+    PDF only, up to 10 MB and 40 pages. It must contain typed text (scanned photos are not supported yet).
+    Only the extracted text is kept, not the file itself.
+  </p>
+</div>
+{% endblock %}

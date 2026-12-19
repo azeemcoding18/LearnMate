@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Admin - LearnMate{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Admin</h1>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
+    <div><strong style="font-size: 1.6rem;">{{ stats.users }}</strong><br><span class="muted">users</span></div>
+    <div><strong style="font-size: 1.6rem;">{{ stats.courses }}</strong><br><span class="muted">courses</span></div>
+    <div><strong style="font-size: 1.6rem;">{{ stats.chapters }}</strong><br><span class="muted">chapters</span></div>
+    <div><strong style="font-size: 1.6rem;">{{ stats.attempts }}</strong><br><span class="muted">test attempts</span></div>
+    <div><strong style="font-size: 1.6rem;">{{ stats.questions }}</strong><br><span class="muted">questions</span></div>
+    <div><strong style="font-size: 1.6rem;">{{ stats.flagged }}</strong><br><span class="muted">reported</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Reported questions</h2>
+  {% if flagged %}
+    {% for q in flagged %}
+      {% set opts = {"A": q.option_a, "B": q.option_b, "C": q.option_c, "D": q.option_d} %}
+      <div class="question">
+        <small class="muted">{{ q.course_title }} &rsaquo; {{ q.chapter_title }}</small><br>
+        <strong>{{ q.question_text }}</strong>
+        {% for letter, option in opts.items() %}
+          <div>{{ letter }}. {{ option }}
+            {% if letter == q.correct_option %}<span class="right">(marked correct)</span>{% endif %}
+          </div>
+        {% endfor %}
+        {% if q.explanation %}<div class="muted"><em>{{ q.explanation }}</em></div>{% endif %}
+        <div style="margin-top: 8px;">
+          <form method="post" action="/admin/questions/{{ q.id }}/restore" style="display: inline;">
+            <button class="btn btn-light btn-small" type="submit">Restore</button>
+          </form>
+          <form method="post" action="/admin/questions/{{ q.id }}/delete" style="display: inline;"
+                onsubmit="return confirm('Delete this question permanently?');">
+            <button class="btn btn-light btn-small" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No reported questions.</p>
+  {% endif %}
+</div>
+{% endblock %}

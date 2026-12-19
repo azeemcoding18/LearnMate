@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ask a doubt - LearnMate{% endblock %}
+{% block content %}
+<p><a href="/chapters/{{ chapter.id }}">&larr; Back to notes: {{ chapter.title }}</a></p>
+
+<div class="card">
+  <h1>Ask a doubt</h1>
+  <p class="muted">Ask anything about <strong>{{ chapter.title }}</strong>. Answers are based on
+     {% if chapter.source_text %}your uploaded notes{% else %}this chapter's notes{% endif %}.</p>
+
+  <form method="post" action="/chapters/{{ chapter.id }}/ask"
+        onsubmit="var b = this.querySelector('button'); b.disabled = true; b.textContent = 'Thinking...';">
+    <textarea name="question" rows="3" maxlength="500" required
+              placeholder="e.g. What is the difference between a shell and a kernel?">{{ question }}</textarea>
+    <button class="btn" type="submit">Ask</button>
+  </form>
+</div>
+
+{% if failed %}
+  <div class="alert alert-error">The AI could not answer right now. Please try again.</div>
+{% endif %}
+
+{% if result %}
+  <div class="card">
+    <h2>Answer</h2>
+    {% if result.in_notes %}
+      <p><span class="badge badge-passed">Found in your notes</span></p>
+    {% else %}
+      <p><span class="badge badge-locked">Not found in your notes</span>
+         <span class="muted">This is a general answer and may not match your syllabus.</span></p>
+    {% endif %}
+
+    <div class="notes">{{ result.answer }}</div>
+
+    <details style="margin-top: 14px;">
+      <summary class="muted">Show the passages used</summary>
+      <div class="notes muted" style="margin-top: 8px;">{{ result.passages }}</div>
+    </details>
+  </div>
+  <p class="muted"><em>AI answers can contain mistakes. Check important points against your textbook or teacher.</em></p>
+{% endif %}
+{% endblock %}

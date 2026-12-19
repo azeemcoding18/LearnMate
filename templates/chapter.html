@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ chapter.title }} - LearnMate{% endblock %}
+{% block content %}
+<p><a href="/courses/{{ chapter.course_id }}">&larr; {{ chapter.course_title }}</a></p>
+
+<div class="notes-hero">
+  <div class="meta">Chapter notes{% if from_upload %} &middot; based on your uploaded notes{% endif %}</div>
+  <h1>{{ chapter.title }}</h1>
+  {% if sections %}
+    <div class="meta">{{ sections | length }} topics &middot; about {{ read_minutes }} min read</div>
+    <div class="chips">
+      {% for s in sections %}
+        <a class="chip" href="#topic-{{ loop.index }}">{{ loop.index }}. {{ s.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+{% if sections %}
+  {% for s in sections %}
+    <div class="topic-card" id="topic-{{ loop.index }}">
+      <div class="topic-head">
+        <div class="circle circle-open">{{ loop.index }}</div>
+        <h2>{{ s.name }}</h2>
+      </div>
+      <div class="prose">{{ s.notes | md }}</div>
+    </div>
+  {% endfor %}
+
+  {% if from_upload %}
+    <p class="muted"><em>These notes summarise your uploaded material. AI summaries can still miss or misstate things, so check them against your original notes.</em></p>
+  {% else %}
+    <p class="muted"><em>These notes were written by AI and may contain mistakes. Please verify important points with your textbook or teacher.</em></p>
+  {% endif %}
+
+  <div class="action-bar">
+    <span class="muted">Finished reading?</span>
+    <span>
+      <a class="btn" href="/chapters/{{ chapter.id }}/test">Take the chapter test</a>
+      <a class="btn btn-light" href="/chapters/{{ chapter.id }}/ask">Ask a doubt</a>
+    </span>
+  </div>
+{% else %}
+  <div class="alert alert-error">The AI could not create notes right now. Please reload the page to try again.</div>
+{% endif %}
+{% endblock %}

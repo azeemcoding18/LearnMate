@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}LearnMate - Learn any subject, one chapter at a time{% endblock %}
+{% block content %}
+<div class="card" style="text-align: center; padding: 48px 24px;">
+  <h1 style="font-size: 2.2rem;">Learn any subject, one chapter at a time</h1>
+  <p class="muted" style="max-width: 560px; margin: 0 auto 24px;">
+    LearnMate builds a course on any topic, tests you after every chapter, shows exactly
+    where you are weak, and helps you fix it before moving on.
+  </p>
+  <a class="btn" href="/register">Get started</a>
+  <a class="btn btn-light" href="/login">Log in</a>
+</div>
+
+<h2>How it works</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+  <div class="card">
+    <div class="circle circle-open" style="margin-bottom: 10px;">1</div>
+    <strong>Pick a subject</strong>
+    <p class="muted">Type any topic. The AI drafts a chapter outline, and you can edit it before saving.</p>
+  </div>
+  <div class="card">
+    <div class="circle circle-open" style="margin-bottom: 10px;">2</div>
+    <strong>Learn and take the test</strong>
+    <p class="muted">Read short notes for each subtopic, then take a quick chapter test.</p>
+  </div>
+  <div class="card">
+    <div class="circle circle-open" style="margin-bottom: 10px;">3</div>
+    <strong>Fix weak spots</strong>
+    <p class="muted">See your strong and weak areas, study extra help, and score 70% to unlock the next chapter.</p>
+  </div>
+</div>
+
+<p class="muted"><em>Notes and questions are written by AI and can contain mistakes. You can report any question that looks wrong.</em></p>
+{% endblock %}
